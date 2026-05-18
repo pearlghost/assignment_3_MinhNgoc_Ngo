@@ -1,0 +1,24 @@
+{
+  "name": "assignment-3",
+  "version": "1.0.0",
+  "description": "Pokemon Card Game",
+  "main": "server.js",
+  "scripts": {
+    "dev": "nodemon server.js",
+    "start": "node server.js"
+  },
+  "author": "Minh Ngoc Ngo",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "ejs": "^5.0.2",
+    "express": "^5.2.1",
+    "node.js": "^0.0.1-security"
+  },
+  "devDependencies": {
+    "express-session": "^1.19.0",
+    "nodemon": "^3.1.14"
+  },
+  "keywords": []
+}
