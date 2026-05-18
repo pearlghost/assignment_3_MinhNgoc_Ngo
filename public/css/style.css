@@ -1,0 +1,721 @@
+/*
+   Global Base
+*/
+
+body {
+  margin: 0;
+  font-family: "Poppins", Arial, sans-serif;
+  background: #f4f6f8;
+  transition: background 0.3s ease;
+}
+
+/* Dark theme */
+body.dark {
+  background: #1b1f2a;
+  color: white;
+}
+
+body.dark #header {
+  background: #2a75bb1c;
+  color: white;
+}
+
+body.dark #stats div span.fw-bold {
+  color: white;
+}
+
+body.dark .overlay-box {
+  background: #232631;
+  color: inherit;
+}
+
+body.dark .overlay-content .overlay_header {
+  color: white;
+}
+
+body.dark .overlay-content {
+  background: #232631;
+  color: inherit;
+}
+
+body.dark #theme {
+  background: #3b94e0;
+}
+
+body.dark .navbar-brand {
+  color: #abd8ff;
+}
+
+/* Game Buttons */
+button,
+.btn {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    font-weight 0.3s ease,
+    opacity 0.2s ease;
+}
+
+button:hover,
+.btn:hover {
+  transform: translateY(-2px);
+
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+
+  opacity: 0.9;
+
+  font-weight: bold;
+}
+
+button:active,
+.btn:active {
+  transform: scale(0.96);
+}
+
+/*
+  Game Header 
+*/
+#header {
+  background: #3b94e0;
+}
+
+.navbar-brand {
+  color: #021c45;
+}
+
+#stats {
+  font-weight: 600;
+}
+
+#stats div span.fw-bold {
+  color: black;
+}
+
+#theme {
+  background: #081725;
+  color: #d6ecff;
+}
+
+/*
+   Game Menu Overlay
+*/
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 3000;
+}
+
+.overlay.show {
+  display: flex;
+}
+
+.overlay-content {
+  background: white;
+  padding: 30px;
+  border-radius: 20px;
+  text-align: center;
+  width: 320px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.overlay-content .overlay_header {
+  text-align: left;
+  color: rgb(52, 52, 52);
+}
+
+.overlay-content .overlay_header h3 {
+  color: #3b94e0;
+}
+
+.overlay-section {
+  margin: 15px 0;
+}
+
+.overlay select {
+  padding: 6px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  width: 100%;
+}
+
+/*
+    The Game Board
+*/
+#game_grid {
+  width: fit-content;
+
+  margin: 30px auto;
+
+  display: grid;
+
+  grid-template-columns: repeat(4, 1fr);
+
+  gap: 16px;
+
+  justify-content: center;
+}
+
+/*
+    Pokemon Card Frame
+*/
+
+.pokemon-card {
+  width: 120px;
+  height: 160px;
+  perspective: 1000px;
+  border: none;
+  cursor: pointer;
+}
+
+/* Inner flip container */
+.pokemon-card-inner {
+  width: 100%;
+  height: 100%;
+
+  transition: transform 0.6s ease;
+
+  transform-style: preserve-3d;
+
+  position: relative;
+}
+
+/* Flip state */
+.flip .pokemon-card-inner {
+  transform: rotateY(180deg);
+}
+
+/*
+    Front Side (Pokemon Card)
+*/
+.pokemon-card-front,
+.pokemon-card-back {
+  top: 0;
+  left: 0;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border-radius: 14px;
+  backface-visibility: hidden;
+  overflow: hidden;
+}
+
+/* Front */
+.pokemon-card-front {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.95),
+    rgba(240, 240, 240, 0.95)
+  );
+
+  border: 8px solid #f7d02c;
+  border-radius: 14px;
+
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.25),
+    inset 0 0 12px rgba(255, 255, 255, 0.6);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  overflow: hidden;
+
+  transform: rotateY(180deg);
+
+  position: relative;
+}
+
+/* Holographic Shine Effect */
+.pokemon-card-front::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    120deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.4) 45%,
+    transparent 70%
+  );
+
+  transform: translateX(-100%);
+  transition: 0.6s;
+}
+
+.pokemon-card:hover .pokemon-card-front::before {
+  transform: translateX(100%);
+}
+
+/* Pokemon name bar */
+.pokemon-card-name {
+  width: 100%;
+
+  padding: 6px 0;
+
+  background: linear-gradient(90deg, #2a75bb, #3b94e0);
+
+  color: white;
+
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: capitalize;
+  letter-spacing: 0.5px;
+
+  text-align: center;
+
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Pokemon image */
+.front_face {
+  width: 90%;
+  height: 95px;
+
+  margin-top: 8px;
+
+  object-fit: contain;
+
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.2));
+}
+
+/*
+    Back Side (Pokemon Card)
+*/
+
+.pokemon-card-back {
+  position: absolute;
+
+  width: 100%;
+  height: 100%;
+
+  border-radius: 14px;
+
+  overflow: hidden;
+
+  background: radial-gradient(
+    circle at center,
+    #5fa8ff 0%,
+    #2244aa 45%,
+    #0a1f66 100%
+  );
+
+  border: 10px solid #1b2f8a;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  backface-visibility: hidden;
+}
+
+/*
+  Swirl Effects
+*/
+.swirl {
+  position: absolute;
+
+  border-radius: 50%;
+
+  border: 10px solid rgba(255, 255, 255, 0.18);
+
+  filter: blur(2px);
+}
+
+.swirl-1 {
+  width: 180px;
+  height: 180px;
+
+  transform: rotate(25deg);
+}
+
+.swirl-2 {
+  width: 120px;
+  height: 120px;
+
+  transform: rotate(-25deg);
+}
+
+/*
+  Center Pokeball
+*/
+
+.pokeball-center {
+  position: relative;
+
+  width: 90px;
+  height: 90px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  z-index: 2;
+}
+
+.pokeball-core {
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+
+  filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.5))
+    drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+}
+
+.pokemon-card-back:hover .pokeball-core {
+  animation: floatBall 2.5s ease-in-out infinite;
+}
+
+@keyframes floatBall {
+  0% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-5px);
+  }
+
+  100% {
+    transform: translateY(0px);
+  }
+}
+
+/*
+  Pokemon Logo Text
+*/
+
+.pokemon-logo {
+  position: absolute;
+
+  font-size: 18px;
+  font-weight: 900;
+
+  color: #ffcb05;
+
+  text-shadow:
+    -3px -3px 0 #2a4fa3,
+    3px -3px 0 #2a4fa3,
+    -3px 3px 0 #2a4fa3,
+    3px 3px 0 #2a4fa3;
+
+  letter-spacing: 1px;
+
+  z-index: 3;
+
+  user-select: none;
+}
+
+.pokemon-logo.top {
+  top: 12px;
+}
+
+.pokemon-logo.bottom {
+  bottom: 12px;
+
+  transform: translateY(180deg);
+}
+
+/*
+   Card Hover Effect
+*/
+
+.pokemon-card {
+  transition:
+    transform 0.25s ease,
+    filter 0.25s ease;
+}
+
+.pokemon-card:hover {
+  filter: brightness(1.05);
+}
+
+.pokemon-card:hover .pokemon-card-inner {
+  transform: translateY(-6px);
+}
+
+.pokemon-card-back::after {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    150deg,
+    transparent 25%,
+    rgba(255, 255, 255, 0.25) 50%,
+    transparent 100%
+  );
+
+  transform: translate(-100%, -100%);
+  transition: 1s ease-in-out;
+}
+
+.pokemon-card:hover .pokemon-card-back::after {
+  transform: translate(100%, 100%);
+}
+
+/* Hover while flipped */
+.flip.pokemon-card:hover .pokemon-card-inner {
+  transform: rotateY(180deg) translateY(-6px);
+}
+
+/*
+   Matched Cards
+*/
+.matched {
+  pointer-events: none;
+  opacity: 0.55;
+  filter: grayscale(0.4);
+}
+
+/* 
+   Caught Animation
+*/
+
+.caught {
+  animation: catchAnim 0.6s ease forwards;
+}
+
+@keyframes catchAnim {
+  0% {
+    transform: scale(1) rotateY(180deg);
+    opacity: 1;
+  }
+  25% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.5);
+    opacity: 0.5;
+  }
+  75% {
+    transform: scale(1) rotateY(180deg);
+    opacity: 0.25;
+  }
+  100% {
+    transform: scale(0);
+    opacity: 0;
+  }
+}
+
+/*
+   End Game Overlay
+*/
+#game_overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 2000;
+}
+
+#game_overlay.show {
+  display: flex;
+}
+
+/* WIN/LOSE Overlay Box */
+.overlay-box {
+  background: white;
+  padding: 30px;
+  border-radius: 15px;
+  text-align: center;
+  min-width: 280px;
+}
+
+.overlay-box h1 {
+  margin-bottom: 10px;
+}
+
+.overlay-box.win {
+  border: 4px solid #2ecc71;
+
+  animation: popWin 0.7s ease;
+}
+
+@keyframes popWin {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+
+  70% {
+    transform: scale(1.08);
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.overlay-box.lose {
+  border: 4px solid #e74c3c;
+}
+
+.lose-animation {
+  animation: redFlash 0.5s ease-in-out;
+}
+
+@keyframes redFlash {
+  0% {
+    background: #ff3b3b;
+    opacity: 0.5;
+  }
+  25% {
+    background: #ff3b3b;
+    opacity: 0.9;
+  }
+  50% {
+    background: #ff3b3b;
+    opacity: 0.75;
+  }
+  75% {
+    background: #ff3b3b;
+    opacity: 0.5;
+  }
+  100% {
+    background: #ff3b3b;
+    opacity: 0;
+  }
+}
+
+/* Buttons inside overlay */
+.overlay-box button {
+  margin-top: 15px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 20px;
+  background: #3a9dfa;
+  color: black;
+  cursor: pointer;
+}
+
+.overlay-box button:hover {
+  background: rgb(27, 82, 134);
+  color: white;
+}
+
+/* Reset Button */
+#reset {
+  display: none;
+}
+
+#reset.show {
+  display: inline-block;
+}
+
+/* Power-Up Button */
+#power_up {
+  display: inline-block;
+}
+
+#power_up.disabled {
+  background: #1b1f2a;
+  color: gray;
+}
+
+/* Shake Animation */
+.shake {
+  animation: shakeAnim 0.45s ease;
+}
+
+@keyframes shakeAnim {
+  0% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+  10% {
+    transform: translate(-8px, -2px) rotate(-1deg);
+  }
+  20% {
+    transform: translate(8px, 2px) rotate(1deg);
+  }
+  30% {
+    transform: translate(-10px, 0px) rotate(0deg);
+  }
+  40% {
+    transform: translate(10px, -2px) rotate(1deg);
+  }
+  50% {
+    transform: translate(-6px, 2px) rotate(-1deg);
+  }
+  60% {
+    transform: translate(6px, 0px) rotate(0deg);
+  }
+  70% {
+    transform: translate(-4px, -1px) rotate(-0.5deg);
+  }
+  80% {
+    transform: translate(4px, 1px) rotate(0.5deg);
+  }
+  90% {
+    transform: translate(-2px, 0px) rotate(0deg);
+  }
+  100% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+}
+
+/* Desktop Layout */
+@media (min-width: 1200px) {
+  #game_grid {
+    max-width: 1100px;
+    gap: 18px;
+  }
+
+  .pokemon-card {
+    width: 135px;
+    height: 185px;
+  }
+}
+
+/* Mobile Layout */
+@media (max-width: 768px) {
+  .navbar {
+    padding: 10px !important;
+  }
+
+  .navbar-brand {
+    font-size: 16px;
+  }
+
+  .container-fluid {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  #game_grid {
+    width: 95%;
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: 10px;
+  }
+
+  .pokemon-card {
+    width: 88px;
+    height: 125px;
+  }
+
+  .pokemon-card-name {
+    font-size: 10px;
+  }
+
+  .front_face {
+    height: 70px;
+  }
+
+  .overlay-content {
+    width: 90%;
+  }
+}
