@@ -200,12 +200,47 @@ async function generatePokemonSet(count) {
   return list;
 }
 
-// Shuffle Pokemon Deck
-function shuffle(array) {
-  return array.sort(() => Math.random() - 0.5);
+/*
+  ====================
+  Shuffle Pokemon Deck
+  ====================
+*/
+function shuffle(cards) {
+  //Fisher-Yates Shuffle
+  for (let i = cards.length - 1; i > 0; i--) {
+    //Pick a random index from 0 to i
+    const randomIndex = Math.floor(Math.random() * (i + 1));
+
+    //Swap elements
+    [cards[i], cards[randomIndex]] = [cards[randomIndex], cards[i]];
+  }
+
+  //Fix adjacent identical cards
+  for (let i = 0; i < cards.length - 1; i++) {
+    if (cards[i].id === cards[i + 1].id) {
+      // Find another card to swap with
+      let swapIndex;
+
+      do {
+        swapIndex = Math.floor(Math.random() * cards.length);
+      } while (
+        cards[swapIndex].id === cards[i].id ||
+        swapIndex === i ||
+        swapIndex === i + 1
+      );
+
+      [cards[i + 1], cards[swapIndex]] = [cards[swapIndex], cards[i + 1]];
+    }
+  }
+
+  return shuffled;
 }
 
-// Render Pokemon Cards
+/*
+  ====================
+  Render Pokemon Cards
+  ====================
+*/
 function renderCards(deck) {
   deck.forEach((pokemon, index) => {
     const cardHTML = `
