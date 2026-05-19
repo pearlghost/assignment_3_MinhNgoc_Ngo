@@ -1,3 +1,9 @@
+// Spatial Audio Engine (Web Audio API)
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+const audioCtx = new AudioCtx();
+
+const GRID_COLUMNS = 4;
+
 let firstCard = null;
 let secondCard = null;
 let lockBoard = false;
@@ -60,7 +66,6 @@ async function startGame(pairCount = 6) {
   timeLeft = config.time;
 
   updateHUD();
-  startTimer();
 
   $("#game_grid").empty();
   $("#game_grid").removeClass("caught");
@@ -73,9 +78,17 @@ async function startGame(pairCount = 6) {
     return;
   }
 
-  const deck = shuffle([...pokemonList, ...pokemonList]);
+  const deck = shuffle(pokemonList, GRID_COLUMNS);
 
-  renderCards(deck);
+  // Play card riffle animation
+  $("#deck_container").addClass("show");
+  playSound("#riffleSound", 0.6);
+
+  setTimeout(() => {
+    $("#deck_container").removeClass("show");
+
+    renderCards(deck);
+  }, 1500);
 }
 
 /* 
@@ -86,39 +99,46 @@ async function startGame(pairCount = 6) {
 function startTimer() {
   $("#timer").text(timeLeft);
 
-  timer = setInterval(() => {
-    const high = $("#tickHigh")[0];
-    const low = $("#tickLow")[0];
+  const tickHigh = new Audio("/audio/tick_high.mp3");
+  const tickLow = new Audio("/audio/tick_low.mp3");
 
+  tickHigh.volume = 0.8;
+  tickLow.volume = 0.8;
+
+  timer = setInterval(() => {
     // Alternating tick system
     const isEven = timeLeft % 2 === 0;
 
     if (isEven) {
-      low.pause();
-      low.currentTime = 0;
+      tickLow.pause();
+      tickLow.currentTime = 0;
 
-      high.currentTime = 0;
-      high.play();
+      tickHigh.currentTime = 0;
+      tickHigh.play();
     } else {
-      high.pause();
-      high.currentTime = 0;
+      tickHigh.pause();
+      tickHigh.currentTime = 0;
 
-      low.currentTime = 0;
-      low.play();
+      tickLow.currentTime = 0;
+      tickLow.play();
     }
 
     timeLeft--;
-    $("#timer").text(timeLeft);
 
-    // STOP GAME
     if (timeLeft <= 0) {
-      high.pause();
-      low.pause();
+      timeLeft = 0;
+      $("#timer").text(timeLeft);
+
+      tickHigh.pause();
+      tickLow.pause();
 
       screenShake();
       endGame(false);
+
       return;
     }
+
+    $("#timer").text(timeLeft);
   }, 1000);
 }
 
@@ -186,15 +206,19 @@ async function generatePokemonSet(count) {
     if (usedIds.has(id)) continue;
     usedIds.add(id);
 
-    const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`);
-    const data = await res.json();
+    try {
+      const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`);
+      const data = await res.json();
 
-    list.push({
-      name: data.name,
-      img:
-        data.sprites.other["official-artwork"].front_default ||
-        data.sprites.front_default,
-    });
+      list.push({
+        name: data.name,
+        img:
+          data.sprites.other["official-artwork"].front_default ||
+          data.sprites.front_default,
+      });
+    } catch (err) {
+      console.err("Failed to fetch Pokemon:", err);
+    }
   }
 
   return list;
@@ -205,35 +229,148 @@ async function generatePokemonSet(count) {
   Shuffle Pokemon Deck
   ====================
 */
-function shuffle(cards) {
-  //Fisher-Yates Shuffle
-  for (let i = cards.length - 1; i > 0; i--) {
-    //Pick a random index from 0 to i
-    const randomIndex = Math.floor(Math.random() * (i + 1));
+function buildDeck(pokemonList, cols) {
+  const pool = [...pokemonList, ...pokemonList];
+  const deck = new Array(pool.length).fill(null);
 
-    //Swap elements
-    [cards[i], cards[randomIndex]] = [cards[randomIndex], cards[i]];
+  function isValid(candidate, index) {
+    const row = Math.floor(index / cols);
+    const col = index % cols;
+
+    // check all nearby cells (1-step radius)
+    const directions = [
+      [-1, 0],
+      [1, 0],
+      [0, -1],
+      [0, 1],
+      [-1, -1],
+      [-1, 1],
+      [1, -1],
+      [1, 1],
+    ];
+
+    for (const [dr, dc] of directions) {
+      const r = row + dr;
+      const c = col + dc;
+
+      if (r < 0 || c < 0 || c >= cols) continue;
+
+      const neighborIndex = r * cols + c;
+      const neighbor = deck[neighborIndex];
+
+      if (neighbor && neighbor.name === candidate.name) {
+        return false;
+      }
+    }
+
+    return true;
   }
 
-  //Fix adjacent identical cards
-  for (let i = 0; i < cards.length - 1; i++) {
-    if (cards[i].id === cards[i + 1].id) {
-      // Find another card to swap with
-      let swapIndex;
+  function backtrack(index, remainingPool) {
+    if (index === deck.length) return true;
 
-      do {
-        swapIndex = Math.floor(Math.random() * cards.length);
-      } while (
-        cards[swapIndex].id === cards[i].id ||
-        swapIndex === i ||
-        swapIndex === i + 1
-      );
+    // shuffle candidates each attempt
+    const shuffled = [...remainingPool].sort(() => Math.random() - 0.5);
 
-      [cards[i + 1], cards[swapIndex]] = [cards[swapIndex], cards[i + 1]];
+    for (let i = 0; i < shuffled.length; i++) {
+      const candidate = shuffled[i];
+
+      if (!isValid(candidate, index)) continue;
+
+      deck[index] = candidate;
+
+      const nextPool = remainingPool.filter((_, idx) => idx !== i);
+
+      if (backtrack(index + 1, nextPool)) {
+        return true;
+      }
+
+      deck[index] = null; // undo
+    }
+
+    return false;
+  }
+
+  const success = backtrack(0, pool);
+
+  if (!success) {
+    console.warn("No perfect layout found — fallback used");
+    return shuffle(pokemonList, cols);
+  }
+
+  return deck;
+}
+
+function shuffle(pokemonList, gridCols) {
+  const pool = [...pokemonList, ...pokemonList];
+  const deck = new Array(pool.length).fill(null);
+
+  for (let i = 0; i < deck.length; i++) {
+    let placed = false;
+
+    for (let attempt = 0; attempt < pool.length; attempt++) {
+      const idx = Math.floor(Math.random() * pool.length);
+      const candidate = pool[idx];
+
+      if (isValidPlacement(deck, candidate, i, gridCols)) {
+        deck[i] = candidate;
+        pool.splice(idx, 1);
+        placed = true;
+        break;
+      }
+    }
+
+    // Fallback (If stuck due to constraints)
+    if (!placed) {
+      deck[i] = pool.pop();
     }
   }
 
-  return shuffled;
+  return deck;
+}
+
+function isValidPlacement(deck, candidate, index, cols) {
+  const neighbors = getNeighbors(index, cols);
+
+  for (const n of neighbors) {
+    const card = deck[n];
+    if (!card) continue;
+
+    if (card.name === candidate.name) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+function getNeighbors(index, cols) {
+  const neighbors = [];
+
+  const row = Math.floor(index / cols);
+  const col = index % cols;
+
+  // Left
+  if (col > 0) neighbors.push(index - 1);
+
+  // Right
+  if (col < cols - 1) neighbors.push(index + 1);
+
+  // Top
+  if (row > 0) neighbors.push(index - cols);
+
+  // Bottom
+  if (row < Math.floor((index + cols) / cols)) neighbors.push(index + cols);
+
+  // Diagonals
+  if (row > 0 && col > 0) neighbors.push(index - cols - 1);
+  if (row > 0 && col < cols - 1) neighbors.push(index - cols + 1);
+  if (row < Math.floor((index + cols) / cols) && col > 0)
+    neighbors.push(index + cols - 1);
+  if (row < Math.floor((index + cols) / cols) && col < cols - 1)
+    neighbors.push(index + cols + 1);
+
+  return neighbors;
 }
 
 /*
@@ -242,6 +379,12 @@ function shuffle(cards) {
   ====================
 */
 function renderCards(deck) {
+  $("#game_grid").empty();
+
+  const total = deck.length;
+
+  let finishedDeals = 0;
+
   deck.forEach((pokemon, index) => {
     const cardHTML = `
       <div class="pokemon-card" data-name="${pokemon.name}">
@@ -254,7 +397,7 @@ function renderCards(deck) {
           </div>
 
           <div class="pokemon-card-back">
-            <div class="pokemon-logo top>PoKéMoN</div>
+            <div class="pokemon-logo top">PoKéMoN</div>
 
             <div class="swirl swirl-1"></div>
             <div class="swirl swirl-2"></div>
@@ -271,7 +414,23 @@ function renderCards(deck) {
       </div>
     `;
 
-    $("#game_grid").append(cardHTML);
+    const $card = $(cardHTML);
+    $("#game_grid").append($card);
+
+    //Timing Delay
+    const delay = index * 90 + Math.sin(index * 0.8) * 25;
+
+    setTimeout(() => {
+      $card.addClass("deal");
+
+      //Spatial sound
+      const xRatio = total === 1 ? 0.5 : index / (total - 1);
+      playCardSoundSpatial(xRatio, 2.5);
+
+      if (index === total - 1) {
+        setTimeout(() => startTimer(), 300);
+      }
+    }, delay);
   });
 
   attachCardEvents();
@@ -295,7 +454,7 @@ function attachCardEvents() {
     updateHUD();
 
     $card.addClass("flip");
-    setTimeout(() => playSound("#flipSound", 0.2), 0);
+    setTimeout(() => playSound("#flipSound", 0.3), 0);
 
     if (!firstCard) {
       firstCard = $card;
@@ -343,6 +502,9 @@ function checkMatch() {
   const isMatch = firstCard.attr("data-name") == secondCard.attr("data-name");
 
   if (isMatch) {
+    firstCard.removeClass("deal");
+    secondCard.removeClass("deal");
+
     firstCard.addClass("matched").off("click");
     secondCard.addClass("matched").off("click");
     playSound("#matchSound", 0.7);
@@ -458,36 +620,23 @@ function startConfettiBurst(difficultyLevel = "easy") {
 
   (function frame() {
     confetti({
-      particleCount: isHard ? 10 : 6,
-      spread: isHard ? 120 : 70,
-      startVelocity: isHard ? 40 : 25,
-      shapes: ["rectangle"],
-      origin: { x: Math.random(), y: Math.random() * 0.6 },
-      colors: ["#ffcb05", "#2a75bb", "#e3350d", "#ffffff"],
+      particleCount: isHard ? 24 : 12,
+      spread: isHard ? 90 : 60,
+      startVelocity: isHard ? 50 : 30,
+      scalar: isHard ? 1.0 : 1.1,
+      shapes: ["rectangle", "square", "circle"],
+      origin: { x: Math.random(), y: Math.random() * 0.5 },
+      colors: [
+        "#ffcb05",
+        "#2a75bb",
+        "#e3350d",
+        "#ffffff",
+        "#36fdf9",
+        "#e37f0d",
+        "#e30d94",
+        "#0de35b",
+      ],
     });
-
-    if (Math.random() < 0.2) {
-      confetti({
-        particleCount: isHard ? 24 : 12,
-        spread: isHard ? 90 : 60,
-        startVelocity: isHard ? 50 : 30,
-        scalar: 1.2,
-        shapes: ["square"],
-        origin: { x: Math.random(), y: Math.random() * 0.7 },
-        colors: ["#ff0000", "#bc0de3", "#36fdf9", "#e37f0d"],
-      });
-    }
-
-    if (Math.random() > 0.7) {
-      confetti({
-        particleCount: 12,
-        spread: 40,
-        scalar: 1.1,
-        shapes: ["circle"],
-        colors: ["#e30d94", "#ffffff", "#000000", "#0de35b"],
-        origin: { x: Math.random(), y: Math.random() * 0.5 },
-      });
-    }
 
     if (Date.now() < end) {
       requestAnimationFrame(frame);
@@ -529,6 +678,24 @@ function playSound(id, volume = 1) {
   audio.currentTime = 0;
   audio.volume = volume;
   audio.play();
+}
+
+// Spatial Card Sound
+function playCardSoundSpatial(xRatio, intensity = 1) {
+  const audio = new Audio("/audio/card_flip.mp3");
+  audio.volume = 0.15 * intensity;
+
+  const source = audioCtx.createMediaElementSource(audio);
+
+  const panner = audioCtx.createStereoPanner();
+  panner.pan.value = xRatio * 2 - 1;
+
+  source.connect(panner);
+  panner.connect(audioCtx.destination);
+
+  audio.play().catch(() => {
+    // autoplay fallback safety
+  });
 }
 
 // Game Initialization

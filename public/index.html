@@ -78,7 +78,7 @@
           <div class="p-2 flex-fill d-flex flex-row gap-2">
             <span class="fw-bold">⏱:</span>
             <div class="flex-grow-1 fw-light d-flex flex-row">
-              <span id="timer" class="fw-bolder">0</span>
+              <span id="timer">0</span>
               <span>s</span>
             </div>
           </div>
@@ -110,6 +110,31 @@
     </nav>
 
     <!-- Main Game Container -->
+
+    <!-- Shuffle Deck Animation -->
+    <div id="deck_container">
+      <div class="deck-half left">
+        <div class="deck-back-img">
+          <div class="pokemon-logo top">PoKéMoN</div>
+          <div class="pokeball-center">
+            <img src="/img/back.webp" class="pokeball-core" />
+          </div>
+          <div class="pokemon-logo bottom">PoKéMoN</div>
+        </div>
+      </div>
+
+      <div class="deck-half right">
+        <div class="deck-back-img">
+          <div class="pokemon-logo top">PoKéMoN</div>
+          <div class="pokeball-center">
+            <img src="/img/back.webp" class="pokeball-core" />
+          </div>
+          <div class="pokemon-logo bottom">PoKéMoN</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pokemon Cards -->
     <div class="container">
       <div id="game_grid"></div>
     </div>
@@ -118,6 +143,7 @@
 
     <!-- Game Audio -->
     <audio id="flipSound" src="/audio/card_flip.mp3"></audio>
+    <audio id="riffleSound" src="/audio/riffle.mp3"></audio>
     <audio id="matchSound" src="/audio/match.mp3"></audio>
     <audio id="winSound" src="/audio/win.mp3"></audio>
     <audio id="tickHigh" src="/audio/tick_high.mp3"></audio>

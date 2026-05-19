@@ -1,7 +1,4 @@
-/*
-   Global Base
-*/
-
+/* Global Base */
 body {
   margin: 0;
   font-family: "Poppins", Arial, sans-serif;
@@ -9,7 +6,10 @@ body {
   transition: background 0.3s ease;
 }
 
-/* Dark theme */
+/* 
+   Dark theme 
+*/
+
 body.dark {
   background: #1b1f2a;
   color: white;
@@ -46,7 +46,10 @@ body.dark .navbar-brand {
   color: #abd8ff;
 }
 
-/* Game Buttons */
+/* 
+   Game Buttons 
+*/
+
 button,
 .btn {
   transition:
@@ -75,6 +78,7 @@ button:active,
 /*
   Game Header 
 */
+
 #header {
   background: #3b94e0;
 }
@@ -91,14 +95,38 @@ button:active,
   color: black;
 }
 
+#timer {
+  font-weight: bold;
+}
+
 #theme {
   background: #081725;
   color: #d6ecff;
 }
 
+/* Reset Button */
+#reset {
+  display: none;
+}
+
+#reset.show {
+  display: inline-block;
+}
+
+/* Power-Up Button */
+#power_up {
+  display: inline-block;
+}
+
+#power_up.disabled {
+  background: #1b1f2a;
+  color: gray;
+}
+
 /*
    Game Menu Overlay
 */
+
 .overlay {
   position: fixed;
   inset: 0;
@@ -143,8 +171,159 @@ button:active,
 }
 
 /*
-    The Game Board
+   Riffle Shuffle Deck Effect
 */
+
+#deck_container {
+  width: 220px;
+  height: 160px;
+
+  margin: 40px auto 10px;
+
+  position: relative;
+
+  perspective: 1400px;
+
+  display: none;
+}
+
+#deck_container.show {
+  display: block;
+}
+
+.deck-half {
+  width: 120px;
+  height: 160px;
+  position: absolute;
+  top: 0;
+  border-radius: 14px;
+
+  background: radial-gradient(135deg, #5fa8ff 0%, #2244aa 45%, #0a1f66 100%);
+  border: 8px solid #1b2f8a;
+
+  box-shadow: 0 12px 25px rgba(0, 0, 0, 0.35);
+
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.deck-half .deck-back-img {
+  width: 100%;
+  height: 100%;
+
+  background: radial-gradient(
+    circle at center,
+    #5fa8ff 0%,
+    #2244aa 45%,
+    #0a1f66 100%
+  );
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  position: relative;
+  overflow: hidden;
+}
+
+/* Left Half */
+.deck-half.left {
+  left: 0;
+  transform-origin: right bottom;
+
+  animation: riffleLeft 650ms cubic-bezier(0.2, 0.9, 0.2, 1) forwards;
+}
+
+/* Right Half */
+.deck-half.right {
+  right: 0;
+  transform-origin: left bottom;
+
+  animation: riffleRight 650ms cubic-bezier(0.2, 0.9, 0.2, 1) forwards;
+}
+
+@keyframes riffleLeft {
+  0% {
+    transform: rotateY(0deg) rotateZ(0deg) translateX(0) translateY(0);
+  }
+
+  25% {
+    transform: rotateY(-18deg) rotateZ(-6deg) translateX(-35px) translateY(-6px);
+  }
+
+  55% {
+    transform: rotateY(8deg) rotateZ(4deg) translateX(18px) translateY(2px);
+  }
+
+  75% {
+    transform: rotateY(-6deg) rotateZ(-2deg) translateX(-10px) translateY(0px);
+  }
+
+  100% {
+    transform: rotateY(0deg) rotateZ(0deg) translateX(0) translateY(0);
+  }
+}
+
+@keyframes riffleRight {
+  0% {
+    transform: rotateY(0deg) rotateZ(0deg) translateX(0) translateY(0);
+  }
+
+  25% {
+    transform: rotateY(18deg) rotateZ(6deg) translateX(35px) translateY(-6px);
+  }
+
+  55% {
+    transform: rotateY(-8deg) rotateZ(-4deg) translateX(-18px) translateY(2px);
+  }
+
+  75% {
+    transform: rotateY(6deg) rotateZ(2deg) translateX(10px) translateY(0px);
+  }
+
+  100% {
+    transform: rotateY(0deg) rotateZ(0deg) translateX(0) translateY(0);
+  }
+}
+
+/* 
+   Card Dealing Animation 
+*/
+
+.pokemon-card {
+  opacity: 0;
+
+  transform: translateY(-60px) scale(0.7) rotate(-10deg);
+}
+
+/* Deal Animation */
+.pokemon-card.deal {
+  opacity: 1;
+
+  animation: dealCard 0.55s ease forwards;
+}
+
+@keyframes dealCard {
+  0% {
+    opacity: 0;
+
+    transform: translateY(-60px) scale(0.7) rotate(-10deg);
+  }
+
+  60% {
+    opacity: 1;
+
+    transform: translateY(10px) scale(1.04) rotate(3deg);
+  }
+
+  100% {
+    opacity: 1;
+
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+
+/* The Game Board */
 #game_grid {
   width: fit-content;
 
@@ -289,15 +468,6 @@ button:active,
 */
 
 .pokemon-card-back {
-  position: absolute;
-
-  width: 100%;
-  height: 100%;
-
-  border-radius: 14px;
-
-  overflow: hidden;
-
   background: radial-gradient(
     circle at center,
     #5fa8ff 0%,
@@ -317,6 +487,7 @@ button:active,
 /*
   Swirl Effects
 */
+
 .swirl {
   position: absolute;
 
@@ -426,9 +597,7 @@ button:active,
 */
 
 .pokemon-card {
-  transition:
-    transform 0.25s ease,
-    filter 0.25s ease;
+  transition: filter 0.25s ease;
 }
 
 .pokemon-card:hover {
@@ -465,13 +634,13 @@ button:active,
   transform: rotateY(180deg) translateY(-6px);
 }
 
-/*
-   Matched Cards
-*/
+/* Matched Cards */
 .matched {
   pointer-events: none;
   opacity: 0.55;
   filter: grayscale(0.4);
+
+  transform: translateY(0) scale(1) rotate(0);
 }
 
 /* 
@@ -479,12 +648,12 @@ button:active,
 */
 
 .caught {
-  animation: catchAnim 0.6s ease forwards;
+  animation: catchAnim 0.5s ease forwards;
 }
 
 @keyframes catchAnim {
   0% {
-    transform: scale(1) rotateY(180deg);
+    transform: scale(1);
     opacity: 1;
   }
   25% {
@@ -492,11 +661,11 @@ button:active,
     opacity: 1;
   }
   50% {
-    transform: scale(1.5);
+    transform: scale(1);
     opacity: 0.5;
   }
   75% {
-    transform: scale(1) rotateY(180deg);
+    transform: scale(0.9) rotateY(180deg);
     opacity: 0.25;
   }
   100% {
@@ -508,6 +677,7 @@ button:active,
 /*
    End Game Overlay
 */
+
 #game_overlay {
   position: fixed;
   top: 0;
@@ -605,25 +775,6 @@ button:active,
 .overlay-box button:hover {
   background: rgb(27, 82, 134);
   color: white;
-}
-
-/* Reset Button */
-#reset {
-  display: none;
-}
-
-#reset.show {
-  display: inline-block;
-}
-
-/* Power-Up Button */
-#power_up {
-  display: inline-block;
-}
-
-#power_up.disabled {
-  background: #1b1f2a;
-  color: gray;
 }
 
 /* Shake Animation */
